@@ -1,0 +1,66 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-header">
+    @if (config.logo) {
+      <img [src]="config.logo" alt="Logo" class="sidebar-logo" />
+    }
+    <h2 class="sidebar-title">{{ collapsed ? '' : config.title }}</h2>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="menu-list">
+      @for (item of config.menuItems; track item.label) {
+        <li class="menu-item" [class.has-children]="item.children?.length">
+          @if (item.children?.length) {
+            <button
+              class="menu-link"
+              (click)="toggleMenu(item.label)"
+              [class.active]="isExpanded(item.label)"
+            >
+              <span class="menu-icon">{{ item.icon }}</span>
+              @if (!collapsed) {
+                <span class="menu-text">{{ item.label }}</span>
+                <span class="menu-arrow">{{ isExpanded(item.label) ? '▼' : '▶' }}</span>
+              }
+            </button>
+            @if (isExpanded(item.label) && !collapsed) {
+              <ul class="submenu">
+                @for (child of item.children; track child.label) {
+                  <li class="submenu-item">
+                    <a [routerLink]="child.route" routerLinkActive="active" class="submenu-link">
+                      <span class="menu-icon">{{ child.icon }}</span>
+                      <span class="menu-text">{{ child.label }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <a [routerLink]="item.route" routerLinkActive="active" class="menu-link">
+              <span class="menu-icon">{{ item.icon }}</span>
+              @if (!collapsed) {
+                <span class="menu-text">{{ item.label }}</span>
+              }
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @if (config.footerItems?.length) {
+    <div class="sidebar-footer">
+      <ul class="menu-list">
+        @for (item of config.footerItems; track item.label) {
+          <li class="menu-item">
+            <a [routerLink]="item.route" routerLinkActive="active" class="menu-link">
+              <span class="menu-icon">{{ item.icon }}</span>
+              @if (!collapsed) {
+                <span class="menu-text">{{ item.label }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</aside>

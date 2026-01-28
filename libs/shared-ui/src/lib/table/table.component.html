@@ -1,0 +1,211 @@
+<div class="table-container" [class.table-loading]="config.loading">
+  <!-- Search Bar -->
+  @if (config.searchable) {
+    <div class="table-toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearch()"
+          [placeholder]="config.searchPlaceholder || 'Search...'"
+          class="search-input"
+        />
+        @if (searchTerm) {
+          <button class="clear-btn" (click)="searchTerm = ''; onSearch()">✕</button>
+        }
+      </div>
+
+      <div class="toolbar-info">
+        <span class="record-count">{{ filteredData.length }} records</span>
+      </div>
+    </div>
+  }
+
+  <!-- Table -->
+  <div class="table-wrapper">
+    <table
+      class="data-table"
+      [class.striped]="config.striped"
+      [class.hoverable]="config.hoverable"
+      [class.bordered]="config.bordered"
+      [class.compact]="config.compact"
+    >
+      <thead>
+        <tr>
+          @if (config.selectable) {
+            <th class="select-cell">
+              <input
+                type="checkbox"
+                [(ngModel)]="selectAll"
+                (change)="onSelectAll()"
+                class="checkbox"
+              />
+            </th>
+          }
+          @for (column of config.columns; track column.key) {
+            <th
+              [style.width]="column.width"
+              [style.textAlign]="column.align || 'left'"
+              [class.sortable]="column.sortable"
+              (click)="onSort(column)"
+            >
+              <div class="th-content">
+                <span>{{ column.label }}</span>
+                @if (column.sortable) {
+                  <span class="sort-icon">
+                    @if (sortColumn === column.key) {
+                      {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                    } @else {
+                      ⇅
+                    }
+                  </span>
+                }
+              </div>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (config.loading) {
+          <tr>
+            <td [attr.colspan]="config.columns.length + (config.selectable ? 1 : 0)" class="loading-cell">
+              <div class="loading-spinner"></div>
+              <span>Loading...</span>
+            </td>
+          </tr>
+        } @else if (displayData.length === 0) {
+          <tr>
+            <td [attr.colspan]="config.columns.length + (config.selectable ? 1 : 0)" class="empty-cell">
+              {{ config.emptyMessage || 'No data available' }}
+            </td>
+          </tr>
+        } @else {
+          @for (row of displayData; track row; let i = $index) {
+            <tr [class.selected]="isSelected(row)">
+              @if (config.selectable) {
+                <td class="select-cell">
+                  <input
+                    type="checkbox"
+                    [checked]="isSelected(row)"
+                    (change)="onSelectRow(row)"
+                    class="checkbox"
+                  />
+                </td>
+              }
+              @for (column of config.columns; track column.key) {
+                <td [style.textAlign]="column.align || 'left'">
+                  @switch (column.type) {
+                    @case ('image') {
+                      <img [src]="getNestedValue(row, column.key)" alt="" class="cell-image" />
+                    }
+                    @case ('badge') {
+                      <span class="badge" [class]="getBadgeClass(getNestedValue(row, column.key), column)">
+                        {{ getCellValue(row, column) }}
+                      </span>
+                    }
+                    @case ('boolean') {
+                      <span class="boolean-icon" [class.true]="getNestedValue(row, column.key)">
+                        {{ getNestedValue(row, column.key) ? '✓' : '✗' }}
+                      </span>
+                    }
+                    @case ('link') {
+                      <a [href]="getNestedValue(row, column.key)" class="cell-link" target="_blank">
+                        {{ getCellValue(row, column) }}
+                      </a>
+                    }
+                    @case ('actions') {
+                      <div class="actions-cell">
+                        @for (action of column.actions; track action.action) {
+                          @if (shouldShowAction(action, row)) {
+                            <button
+                              class="action-btn"
+                              [class]="'action-' + (action.color || 'primary')"
+                              [title]="action.label"
+                              (click)="onAction(action, row)"
+                            >
+                              {{ action.icon }}
+                            </button>
+                          }
+                        }
+                      </div>
+                    }
+                    @default {
+                      {{ getCellValue(row, column) }}
+                    }
+                  }
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  @if (config.paginated && totalPages > 1) {
+    <div class="table-footer">
+      <div class="page-size-selector">
+        <span>Show</span>
+        <select
+          [ngModel]="config.pageSize"
+          (ngModelChange)="onPageSizeChange($event)"
+          class="page-size-select"
+        >
+          @for (size of config.pageSizeOptions || [10, 25, 50, 100]; track size) {
+            <option [value]="size">{{ size }}</option>
+          }
+        </select>
+        <span>entries</span>
+      </div>
+
+      <div class="pagination">
+        <button
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(1)"
+        >
+          ««
+        </button>
+        <button
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(currentPage - 1)"
+        >
+          «
+        </button>
+
+        @for (page of getPages(); track page) {
+          <button
+            class="page-btn"
+            [class.active]="page === currentPage"
+            (click)="onPageChange(page)"
+          >
+            {{ page }}
+          </button>
+        }
+
+        <button
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="onPageChange(currentPage + 1)"
+        >
+          »
+        </button>
+        <button
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="onPageChange(totalPages)"
+        >
+          »»
+        </button>
+      </div>
+
+      <div class="page-info">
+        Page {{ currentPage }} of {{ totalPages }}
+      </div>
+    </div>
+  }
+</div>

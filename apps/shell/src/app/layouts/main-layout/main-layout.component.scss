@@ -1,0 +1,46 @@
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+.main-wrapper {
+  flex: 1;
+  margin-left: 260px;
+  transition: margin-left 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-collapsed .main-wrapper {
+  margin-left: 70px;
+}
+
+.main-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+// Module-specific sidebar colors
+:host-context([data-module='suber']) ::ng-deep app-sidebar .sidebar {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+}
+
+:host-context([data-module='guest']) ::ng-deep app-sidebar .sidebar {
+  background: linear-gradient(180deg, #2d3436 0%, #636e72 100%);
+}
+
+:host-context([data-module='subAdmin']) ::ng-deep app-sidebar .sidebar {
+  background: linear-gradient(180deg, #0c2340 0%, #1e4d7b 100%);
+}
+
+@media (max-width: 768px) {
+  .main-wrapper {
+    margin-left: 0;
+  }
+
+  .sidebar-collapsed .main-wrapper {
+    margin-left: 0;
+  }
+}

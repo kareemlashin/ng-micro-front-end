@@ -1,0 +1,205 @@
+<div
+  class="input-wrapper"
+  [class.focused]="isFocused"
+  [class.has-error]="error"
+  [class.disabled]="config.disabled"
+  [class.has-value]="value"
+  [class]="'size-' + (config.size || 'md')"
+  [class.variant-outlined]="config.variant === 'outlined' || !config.variant"
+  [class.variant-filled]="config.variant === 'filled'"
+  [class.variant-underlined]="config.variant === 'underlined'"
+>
+  @if (config.label && config.type !== 'checkbox' && config.type !== 'switch') {
+    <label class="input-label" [for]="config.name">
+      {{ config.label }}
+      @if (config.required) {
+        <span class="required">*</span>
+      }
+    </label>
+  }
+
+  <!-- Text, Email, Password, Number, Tel, URL, Date, Time, Color, Range -->
+  @if (['text', 'email', 'password', 'number', 'tel', 'url', 'date', 'time', 'datetime', 'color', 'range'].includes(config.type)) {
+    <div class="input-container">
+      @if (config.icon) {
+        <span class="input-icon">{{ config.icon }}</span>
+      }
+      @if (config.prefix) {
+        <span class="input-prefix">{{ config.prefix }}</span>
+      }
+
+      <input
+        [type]="getInputType()"
+        [id]="config.name"
+        [name]="config.name"
+        [placeholder]="config.placeholder || ''"
+        [disabled]="!!config.disabled"
+        [readonly]="!!config.readonly"
+        [required]="!!config.required"
+        [attr.min]="config.min"
+        [attr.max]="config.max"
+        [attr.step]="config.step"
+        [attr.maxlength]="config.maxLength"
+        [attr.pattern]="config.pattern"
+        [ngModel]="value"
+        (ngModelChange)="onValueChange($event)"
+        (focus)="onInputFocus()"
+        (blur)="onInputBlur()"
+        class="input-field"
+      />
+
+      @if (config.type === 'password') {
+        <button type="button" class="toggle-password" (click)="togglePassword()">
+          {{ showPassword ? '🙈' : '👁️' }}
+        </button>
+      }
+      @if (config.suffix) {
+        <span class="input-suffix">{{ config.suffix }}</span>
+      }
+    </div>
+  }
+
+  <!-- Textarea -->
+  @if (config.type === 'textarea') {
+    <div class="input-container">
+      <textarea
+        [id]="config.name"
+        [name]="config.name"
+        [placeholder]="config.placeholder || ''"
+        [disabled]="!!config.disabled"
+        [readonly]="!!config.readonly"
+        [required]="!!config.required"
+        [rows]="config.rows || 4"
+        [attr.maxlength]="config.maxLength"
+        [ngModel]="value"
+        (ngModelChange)="onValueChange($event)"
+        (focus)="onInputFocus()"
+        (blur)="onInputBlur()"
+        class="input-field textarea"
+      ></textarea>
+      @if (config.maxLength) {
+        <span class="char-count">{{ value?.length || 0 }}/{{ config.maxLength }}</span>
+      }
+    </div>
+  }
+
+  <!-- Select -->
+  @if (config.type === 'select') {
+    <div class="input-container">
+      @if (config.icon) {
+        <span class="input-icon">{{ config.icon }}</span>
+      }
+      <select
+        [id]="config.name"
+        [name]="config.name"
+        [disabled]="!!config.disabled"
+        [required]="!!config.required"
+        [ngModel]="value"
+        (ngModelChange)="onValueChange($event)"
+        (focus)="onInputFocus()"
+        (blur)="onInputBlur()"
+        class="input-field select"
+      >
+        @if (config.placeholder) {
+          <option value="" disabled>{{ config.placeholder }}</option>
+        }
+        @for (option of config.options; track option.value) {
+          <option [value]="option.value" [disabled]="!!option.disabled">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+      <span class="select-arrow">▼</span>
+    </div>
+  }
+
+  <!-- Multiselect (Checkboxes) -->
+  @if (config.type === 'multiselect') {
+    <div class="multiselect-container">
+      @for (option of config.options; track option.value) {
+        <label class="multiselect-option" [class.disabled]="option.disabled">
+          <input
+            type="checkbox"
+            [checked]="isOptionSelected(option)"
+            [disabled]="!!config.disabled || !!option.disabled"
+            (change)="onMultiselectChange(option, $event)"
+            class="checkbox"
+          />
+          <span class="option-label">{{ option.label }}</span>
+        </label>
+      }
+    </div>
+  }
+
+  <!-- Checkbox -->
+  @if (config.type === 'checkbox') {
+    <label class="checkbox-wrapper">
+      <input
+        type="checkbox"
+        [id]="config.name"
+        [name]="config.name"
+        [disabled]="!!config.disabled"
+        [checked]="value"
+        (change)="onCheckboxChange($event)"
+        class="checkbox"
+      />
+      <span class="checkbox-custom"></span>
+      @if (config.label) {
+        <span class="checkbox-label">
+          {{ config.label }}
+          @if (config.required) {
+            <span class="required">*</span>
+          }
+        </span>
+      }
+    </label>
+  }
+
+  <!-- Switch -->
+  @if (config.type === 'switch') {
+    <label class="switch-wrapper">
+      <input
+        type="checkbox"
+        [id]="config.name"
+        [name]="config.name"
+        [disabled]="!!config.disabled"
+        [checked]="value"
+        (change)="onCheckboxChange($event)"
+        class="switch-input"
+      />
+      <span class="switch-slider"></span>
+      @if (config.label) {
+        <span class="switch-label">{{ config.label }}</span>
+      }
+    </label>
+  }
+
+  <!-- Radio -->
+  @if (config.type === 'radio') {
+    <div class="radio-group">
+      @for (option of config.options; track option.value) {
+        <label class="radio-option" [class.disabled]="option.disabled">
+          <input
+            type="radio"
+            [name]="config.name"
+            [value]="option.value"
+            [disabled]="!!config.disabled || !!option.disabled"
+            [checked]="value === option.value"
+            (change)="onRadioChange(option)"
+            class="radio"
+          />
+          <span class="radio-custom"></span>
+          <span class="radio-label">{{ option.label }}</span>
+        </label>
+      }
+    </div>
+  }
+
+  <!-- Hint & Error -->
+  @if (config.hint && !error) {
+    <span class="input-hint">{{ config.hint }}</span>
+  }
+  @if (error && config.errorMessage) {
+    <span class="input-error">{{ config.errorMessage }}</span>
+  }
+</div>

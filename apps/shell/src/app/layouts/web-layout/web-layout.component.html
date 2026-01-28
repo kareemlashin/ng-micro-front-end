@@ -1,0 +1,71 @@
+<div class="web-layout">
+  <header class="web-header">
+    <div class="container">
+      <div class="header-content">
+        <a routerLink="/" class="logo">
+          <span class="logo-icon">MF</span>
+          <span class="logo-text">Micro Frontend</span>
+        </a>
+
+        <nav class="main-nav" [class.mobile-open]="mobileMenuOpen">
+          <a routerLink="/web" routerLinkActive="active" class="nav-link">Home</a>
+          <a routerLink="/web/features" routerLinkActive="active" class="nav-link">Features</a>
+          <a routerLink="/web/pricing" routerLinkActive="active" class="nav-link">Pricing</a>
+          <a routerLink="/web/about" routerLinkActive="active" class="nav-link">About</a>
+          <a routerLink="/web/contact" routerLinkActive="active" class="nav-link">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+          <a routerLink="/auth" class="btn btn-outline">Login</a>
+          <a routerLink="/register" class="btn btn-primary">Get Started</a>
+        </div>
+
+        <button class="mobile-toggle" (click)="toggleMobileMenu()">
+          <span>{{ mobileMenuOpen ? '✕' : '☰' }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="web-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="web-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">
+            <span class="logo-icon">MF</span>
+            <span class="logo-text">Micro Frontend</span>
+          </div>
+          <p class="footer-desc">Building the future of web applications with micro-frontend architecture.</p>
+        </div>
+
+        <div class="footer-links">
+          <h4>Product</h4>
+          <a routerLink="/web/features">Features</a>
+          <a routerLink="/web/pricing">Pricing</a>
+          <a routerLink="/web/docs">Documentation</a>
+        </div>
+
+        <div class="footer-links">
+          <h4>Company</h4>
+          <a routerLink="/web/about">About Us</a>
+          <a routerLink="/web/careers">Careers</a>
+          <a routerLink="/web/contact">Contact</a>
+        </div>
+
+        <div class="footer-links">
+          <h4>Legal</h4>
+          <a routerLink="/web/privacy">Privacy Policy</a>
+          <a routerLink="/web/terms">Terms of Service</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2024 Micro Frontend. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

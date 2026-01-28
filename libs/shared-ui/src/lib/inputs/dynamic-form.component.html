@@ -1,0 +1,32 @@
+<form
+  class="dynamic-form"
+  [class]="'layout-' + (config.layout || 'vertical')"
+  (ngSubmit)="onSubmit()"
+>
+  <div class="form-grid" [style.--columns]="config.columns || 1">
+    @for (field of config.fields; track field.name) {
+      <div class="form-field" [ngStyle]="getFieldStyle(field)">
+        <lib-input
+          [config]="field"
+          [error]="hasError(field.name)"
+          [ngModel]="formValues[field.name]"
+          (ngModelChange)="onFieldChange(field, $event)"
+        ></lib-input>
+      </div>
+    }
+  </div>
+
+  <div class="form-actions">
+    @if (config.showCancel) {
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        {{ config.cancelLabel || 'Cancel' }}
+      </button>
+    }
+    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+      @if (isSubmitting) {
+        <span class="spinner"></span>
+      }
+      {{ config.submitLabel || 'Submit' }}
+    </button>
+  </div>
+</form>

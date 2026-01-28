@@ -1,0 +1,100 @@
+<div class="dashboard-page">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Shared UI Components Demo</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'table'"
+      (click)="setActiveTab('table')"
+    >
+      <span>📊</span> Data Table
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'form'"
+      (click)="setActiveTab('form')"
+    >
+      <span>📝</span> Dynamic Form
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'upload'"
+      (click)="setActiveTab('upload')"
+    >
+      <span>📁</span> File Upload
+    </button>
+  </div>
+
+  <!-- Table Tab -->
+  @if (activeTab === 'table') {
+    <div class="tab-content">
+      <div class="section-header">
+        <h2>User Management</h2>
+        <p>Dynamic table with sorting, pagination, search and actions</p>
+      </div>
+      <lib-table
+        [data]="tableData"
+        [config]="tableConfig"
+        (tableEvent)="onTableEvent($event)"
+      ></lib-table>
+    </div>
+  }
+
+  <!-- Form Tab -->
+  @if (activeTab === 'form') {
+    <div class="tab-content">
+      <div class="section-header">
+        <h2>Create New User</h2>
+        <p>Dynamic form with validation and multiple input types</p>
+      </div>
+      <div class="form-card">
+        <lib-dynamic-form
+          [config]="formConfig"
+          (formSubmit)="onFormSubmit($event)"
+          (formCancel)="onFormCancel()"
+        ></lib-dynamic-form>
+      </div>
+    </div>
+  }
+
+  <!-- Upload Tab -->
+  @if (activeTab === 'upload') {
+    <div class="tab-content">
+      <div class="section-header">
+        <h2>Document Upload</h2>
+        <p>Drag and drop file upload with preview</p>
+      </div>
+      <div class="upload-card">
+        <lib-file-upload
+          [config]="fileUploadConfig"
+          (filesChange)="onFilesChange($event)"
+          (uploadStart)="onUploadStart($event)"
+        ></lib-file-upload>
+      </div>
+
+      @if (uploadedFiles.length > 0) {
+        <div class="upload-summary">
+          <h3>Selected Files Summary</h3>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-value">{{ uploadedFiles.length }}</span>
+              <span class="summary-label">Files Selected</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-value">{{ getUploadedCount() }}</span>
+              <span class="summary-label">Uploaded</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-value">{{ getUploadingCount() }}</span>
+              <span class="summary-label">In Progress</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

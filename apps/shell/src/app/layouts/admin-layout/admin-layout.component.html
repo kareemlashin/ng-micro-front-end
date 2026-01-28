@@ -1,0 +1,16 @@
+<div class="admin-layout" [class.sidebar-collapsed]="sidebarCollapsed">
+  <app-sidebar [config]="sidebarConfig" [collapsed]="sidebarCollapsed"></app-sidebar>
+
+  <div class="main-wrapper">
+    <app-header
+      title="Admin Panel"
+      [showMenuToggle]="true"
+      userName="Admin"
+      (menuToggle)="toggleSidebar()"
+    ></app-header>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

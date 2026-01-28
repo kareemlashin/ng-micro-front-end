@@ -1,0 +1,16 @@
+<div class="main-layout" [class.sidebar-collapsed]="sidebarCollapsed" [attr.data-module]="currentModule">
+  <app-sidebar [config]="sidebarConfig" [collapsed]="sidebarCollapsed"></app-sidebar>
+
+  <div class="main-wrapper">
+    <app-header
+      [title]="headerTitle"
+      [showMenuToggle]="true"
+      userName="User"
+      (menuToggle)="toggleSidebar()"
+    ></app-header>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

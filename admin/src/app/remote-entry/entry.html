@@ -1,0 +1,57 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div class="header-left">
+      <h1>Product Management</h1>
+      <p>Manage your product inventory</p>
+    </div>
+    <button class="add-btn" (click)="toggleAddForm()">
+      <span>{{ showAddForm ? '✕' : '+' }}</span>
+      {{ showAddForm ? 'Close' : 'Add Product' }}
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-card" [class]="'stat-' + stat.color">
+        <div class="stat-icon">{{ stat.icon }}</div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stat.value }}</span>
+          <span class="stat-label">{{ stat.label }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Add Product Form -->
+  @if (showAddForm) {
+    <div class="form-section">
+      <h2>Add New Product</h2>
+      <lib-dynamic-form
+        [config]="productFormConfig"
+        (formSubmit)="onProductSubmit($event)"
+        (formCancel)="onProductCancel()"
+      ></lib-dynamic-form>
+    </div>
+  }
+
+  <!-- Search & Table -->
+  <div class="table-section">
+    <div class="table-header">
+      <h2>Products List</h2>
+      <div class="search-wrapper">
+        <lib-input
+          [config]="searchConfig"
+          [ngModel]="searchTerm"
+          (ngModelChange)="onSearch($event)"
+        ></lib-input>
+      </div>
+    </div>
+
+    <lib-table
+      [data]="filteredProducts"
+      [config]="tableConfig"
+      (tableEvent)="onTableEvent($event)"
+    ></lib-table>
+  </div>
+</div>

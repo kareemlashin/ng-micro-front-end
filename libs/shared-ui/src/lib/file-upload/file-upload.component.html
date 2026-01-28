@@ -1,0 +1,139 @@
+<div class="file-upload-wrapper" [class.disabled]="config.disabled">
+  @if (config.label) {
+    <label class="upload-label">{{ config.label }}</label>
+  }
+
+  <!-- Dropzone -->
+  @if (config.dropzone !== false) {
+    <div
+      class="dropzone"
+      [class.dragging]="isDragging"
+      [class.has-files]="files.length > 0"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+      (click)="triggerFileInput()"
+    >
+      <input
+        #fileInput
+        type="file"
+        [accept]="acceptTypes"
+        [multiple]="config.multiple"
+        (change)="onFileSelect($event)"
+        class="file-input"
+      />
+
+      <div class="dropzone-content">
+        <span class="upload-icon">📁</span>
+        <div class="upload-text">
+          <span class="primary-text">Drag & drop files here</span>
+          <span class="secondary-text">or click to browse</span>
+        </div>
+        <div class="upload-info">
+          @if (config.accept) {
+            <span>Accepted: {{ config.accept }}</span>
+          }
+          @if (config.maxSize) {
+            <span>Max size: {{ config.maxSize }}MB</span>
+          }
+          @if (config.maxFiles) {
+            <span>Max files: {{ config.maxFiles }}</span>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <!-- Simple button upload -->
+    <div class="button-upload">
+      <input
+        #fileInput
+        type="file"
+        [accept]="acceptTypes"
+        [multiple]="config.multiple"
+        (change)="onFileSelect($event)"
+        class="file-input"
+      />
+      <button type="button" class="upload-btn" (click)="triggerFileInput()">
+        <span>📎</span>
+        <span>Choose Files</span>
+      </button>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error) {
+    <div class="upload-error">
+      <span>⚠️</span>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  <!-- Hint -->
+  @if (config.hint && !error) {
+    <div class="upload-hint">{{ config.hint }}</div>
+  }
+
+  <!-- File List -->
+  @if (files.length > 0 && config.showPreview !== false) {
+    <div class="file-list" [class.grid-view]="config.previewType === 'grid'">
+      @for (file of files; track file.name) {
+        <div class="file-item" [class.has-preview]="file.preview">
+          <!-- Preview -->
+          @if (file.preview) {
+            <div class="file-preview">
+              <img [src]="file.preview" [alt]="file.name" />
+            </div>
+          } @else {
+            <div class="file-icon">
+              {{ getFileIcon(file.type) }}
+            </div>
+          }
+
+          <!-- Info -->
+          <div class="file-info">
+            <span class="file-name" [title]="file.name">{{ file.name }}</span>
+            <span class="file-size">{{ formatSize(file.size) }}</span>
+          </div>
+
+          <!-- Status -->
+          @if (file.status === 'uploading') {
+            <div class="file-progress">
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="file.progress"></div>
+              </div>
+              <span class="progress-text">{{ file.progress }}%</span>
+            </div>
+          }
+
+          @if (file.status === 'success') {
+            <span class="file-status success">✓</span>
+          }
+
+          @if (file.status === 'error') {
+            <span class="file-status error" [title]="file.error">✗</span>
+          }
+
+          <!-- Remove -->
+          <button
+            type="button"
+            class="remove-btn"
+            (click)="removeFile(file, $event)"
+            title="Remove file"
+          >
+            ✕
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Actions -->
+    <div class="upload-actions">
+      <button type="button" class="action-btn secondary" (click)="clearAll()">
+        Clear All
+      </button>
+      <button type="button" class="action-btn primary" (click)="startUpload()">
+        Upload {{ files.length }} file{{ files.length > 1 ? 's' : '' }}
+      </button>
+    </div>
+  }
+</div>
